@@ -198,6 +198,10 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
         q = {k: v[0] for k, v in urllib.parse.parse_qs(parsed.query).items()}
+        # Vercel yonlendirmesinde asil uc "route" parametresiyle gelir
+        if "route" in q:
+            route = q.pop("route").strip("/")
+            path = "/health" if route == "health" else "/api/" + route
         try:
             if path == "/health":
                 return self.send_json({"status": "ok"})
